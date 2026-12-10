@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Zip Bites — Campus Food Delivery</title>
+  <meta name="claude:search" content="Zip Bites is a student prototype of a campus food ordering app. Browse menus, pre-order a pickup with a demo card, plan a weekly budget, and try the vendor and admin screens. Red and gold mobile layout.">
+  <style>
+    :root {
+      color-scheme: light;
+      --zb-red: #7D040D;
+      --zb-red-bright: #A30B17;
+      --zb-red-dark: #570107;
+      --zb-gold: #FBB017;
+      --zb-gold-dark: #D98F00;
+      --zb-gold-light: #FFF7E0;
+      --zb-white: #FFFFFF;
+      --zb-bg: #FFFDF8;
+      --zb-text: #1F1717;
+      --zb-muted: #6B5E5E;
+      --zb-border: #F2DFB6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #1A0507; display: flex; justify-content: center; min-height: 100vh; color: var(--zb-text); }
+    .app-shell { width: 100%; max-width: 440px; min-height: 100vh; background: var(--zb-bg); display: flex; flex-direction: column; position: relative; box-shadow: 0 0 36px rgba(0,0,0,0.55); }
+
+    .app-header { background: linear-gradient(145deg, var(--zb-red-dark), var(--zb-red)); color: var(--zb-white); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--zb-gold); position: sticky; top: 0; z-index: 20; }
+    .brand-text h1 { font-size: 20px; font-weight: 900; text-transform: uppercase; line-height: 1.1; letter-spacing: 0.5px; }
+    .brand-text span { font-size: 11px; color: var(--zb-gold); font-weight: 600; display: block; margin-top: 2px; }
+    .header-pill { background: rgba(255,255,255,0.14); color: var(--zb-gold); border: 1px solid var(--zb-gold); padding: 5px 10px; border-radius: 16px; font-size: 11px; font-weight: 700; max-width: 135px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .main-content { flex: 1; padding: 16px 16px 96px; overflow-y: auto; }
+    .main-content.auth-mode { padding: 20px 18px 28px; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(180deg, var(--zb-red-dark) 0%, var(--zb-red) 42%, var(--zb-bg) 42%); }
+    .welcome-hero { text-align: center; color: var(--zb-white); margin-bottom: 24px; }
+    .welcome-hero h2 { font-size: 30px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.8px; }
+    .welcome-hero p { font-size: 12px; color: var(--zb-gold); font-weight: 700; margin-top: 4px; }
+    .auth-box { background: var(--zb-white); border: 2px solid var(--zb-gold); border-radius: 18px; padding: 18px; box-shadow: 0 10px 28px rgba(87,1,7,0.18); }
+
+    .section-title { font-size: 17px; font-weight: 800; color: var(--zb-red); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .search-box { position: relative; margin-bottom: 16px; }
+    .search-box input { width: 100%; padding: 12px 14px 12px 40px; border-radius: 12px; border: 2px solid var(--zb-gold); background: var(--zb-white); font-size: 14px; outline: none; }
+    .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 16px; }
+
+    .card { background: var(--zb-white); border: 1.5px solid var(--zb-border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(125,4,13,0.06); }
+    .restaurant-card { cursor: pointer; }
+    .restaurant-card:hover { border-color: var(--zb-gold); }
+    .rest-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+    .rest-name { font-size: 16px; font-weight: 800; color: var(--zb-red-dark); }
+    .rest-cat { font-size: 12px; color: var(--zb-muted); margin-bottom: 8px; }
+
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; flex-shrink: 0; }
+    .status-relaxed { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .status-moderate { background: var(--zb-gold-light); color: #9A5B00; border: 1px solid var(--zb-gold); }
+    .status-packed { background: #FEE2E2; color: var(--zb-red); border: 1px solid #FCA5A5; }
+    .offer-pill { display: inline-block; background: linear-gradient(90deg, var(--zb-red), var(--zb-red-bright)); color: var(--zb-white); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--zb-gold); }
+
+    .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--zb-border); gap: 10px; }
+    .menu-item:last-child { border-bottom: none; }
+    .item-info h4 { font-size: 14px; font-weight: 700; }
+    .item-info p { font-size: 12px; color: var(--zb-muted); }
+    .price-box { text-align: right; flex-shrink: 0; }
+    .price-now { font-weight: 800; color: var(--zb-red); font-size: 14px; }
+    .price-old { text-decoration: line-through; color: var(--zb-muted); font-size: 11px; margin-right: 4px; }
+
+    .btn { background: var(--zb-red); color: var(--zb-white); border: 1.5px solid var(--zb-red); padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-gold { background: var(--zb-gold); color: var(--zb-red-dark); border-color: var(--zb-gold-dark); }
+    .btn-outline { background: var(--zb-white); color: var(--zb-red); border: 1.5px solid var(--zb-red); }
+    .btn-success { background: #166534; color: var(--zb-white); border-color: #166534; }
+    .btn-danger { background: #B91C1C; color: var(--zb-white); border-color: #B91C1C; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--zb-red-dark); }
+    .form-group input, .form-group select { width: 100%; padding: 10px; border-radius: 9px; border: 1.5px solid #E5C88B; background: var(--zb-white); font-size: 13px; outline: none; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 8px; background: var(--zb-gold-light); border: 1.5px solid var(--zb-gold); border-radius: 8px; padding: 3px 6px; }
+    .qty-ctrl button { background: var(--zb-red); color: var(--zb-white); border: none; width: 22px; height: 22px; border-radius: 6px; font-weight: 800; cursor: pointer; }
+
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: var(--zb-white); border-top: 3px solid var(--zb-gold); display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; padding: 6px 0 calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 25; box-shadow: 0 -4px 14px rgba(87,1,7,0.14); }
+    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--zb-muted); cursor: pointer; padding: 4px 2px; }
+    .nav-item .nav-icon { font-size: 19px; line-height: 1; }
+    .nav-item.active { color: var(--zb-red); font-weight: 800; }
+    .nav-item.home-btn .nav-icon { background: var(--zb-red); color: var(--zb-white); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-top: -16px; border: 2.5px solid var(--zb-gold); box-shadow: 0 3px 8px rgba(125,4,13,0.3); }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+    .tab-btn { flex: 1; padding: 8px 10px; font-size: 12px; font-weight: 800; border-radius: 9px; border: 1.5px solid var(--zb-gold); background: var(--zb-white); color: var(--zb-red-dark); cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--zb-red); color: var(--zb-white); border-color: var(--zb-red); }
+
+    .comment-item { padding: 8px 10px; background: var(--zb-bg); border: 1px solid var(--zb-border); border-radius: 10px; margin-bottom: 8px; }
+    .alert-error { color: #B91C1C; font-size: 12px; margin-bottom: 8px; font-weight: 700; }
+    .alert-success { background: #DCFCE7; color: #166534; padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 10px; border: 1px solid #86EFAC; font-weight: 600; }
+    .alert-info { background: var(--zb-gold-light); color: var(--zb-red-dark); border: 1.5px solid var(--zb-gold); padding: 10px; border-radius: 10px; font-size: 12px; margin-bottom: 10px; font-weight: 600; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header hidden" id="appHeader">
+      <div class="brand-text">
+        <h1 id="headerAppName">Zip Bites</h1>
+        <span id="headerTagline">Feed Your Hunger • Skip The Queues</span>
+      </div>
+      <div class="header-pill" id="headerRoleBadge">Student</div>
+    </header>
+
+    <main class="main-content" id="mainContent"></main>
+
+    <nav class="bottom-nav hidden" id="bottomNav">
+      <button class="nav-item" id="nav-save" onclick="switchTab('save')">
+        <span class="nav-icon">💰</span><span>Save More</span>
+      </button>
+      <button class="nav-item home-btn active" id="nav-home" onclick="switchTab('home')">
+        <span class="nav-icon">🏠</span><span>Home</span>
+      </button>
+      <button class="nav-item" id="nav-preorder" onclick="switchTab('preorder')">
+        <span class="nav-icon">🕒</span><span>Pre-Order</span>
+      </button>
+      <button class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+        <span class="nav-icon">⚙️</span><span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "M.I.U.eats";
+    const STORAGE_KEY = "zip_bites_all_in_one_v6";
+    const STUDENT_SESSION_KEY = "zip_bites_student_email_v4";
+    const VENDOR_SESSION_KEY = "zip_bites_vendor_id_v4";
+
+    const store = {
+      getItem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      setItem(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+      removeItem(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    };
+
+    const defaultData = {
+      settings: {
+        appName: "Zip Bites",
+        tagline: "Feed Your Hunger • Skip The Queues",
+        currency: "EGP",
+        redColor: "#7D040D",
+        redDarkColor: "#570107",
+        goldColor: "#FBB017"
+      },
+      restaurants: [
+        {
+          id: "r1", name: "Campus Grill & Shawarma", businessType: "Restaurant", category: "Grills • Wraps • Combos",
+          status: "Moderate", offerText: "20% OFF Student Combos", discountPercent: 20, vendorId: "",
+          menu: [
+            { id: "m1", name: "Chicken Shawarma Wrap", desc: "Garlic sauce, pickles, fries", price: 95 },
+            { id: "m2", name: "Double Beef Smash Burger", desc: "Cheddar, caramelized onions", price: 165 },
+            { id: "m3", name: "Crispy Chicken Box", desc: "4 tenders, fries & drink", price: 150 }
+          ],
+          comments: [{ id: "c1", author: "omar.22@miuegypt.edu.eg", text: "Fast service and great shawarma wrap!", time: "11:15" }]
+        },
+        {
+          id: "r2", name: "Pasta & Slice Co.", businessType: "Restaurant", category: "Italian • Pizza • Pasta",
+          status: "Relaxed", offerText: "10% OFF + Free Drink on Pasta", discountPercent: 10, vendorId: "",
+          menu: [
+            { id: "m4", name: "Margherita Personal Pizza", desc: "Fresh mozzarella & basil", price: 130 },
+            { id: "m5", name: "Creamy Alfredo Pasta", desc: "Grilled chicken & parmesan", price: 145 },
+            { id: "m6", name: "Garlic Knots (6 pcs)", desc: "Served with marinara", price: 55 }
+          ],
+          comments: []
+        },
+        {
+          id: "r3", name: "MIU Mini Supermarket", businessType: "Mini Supermarket", category: "Snacks • Drinks • Grab & Go",
+          status: "Relaxed", offerText: "", discountPercent: 0, vendorId: "",
+          menu: [
+            { id: "m7", name: "Iced Coffee Bottle", desc: "Chilled espresso bottle", price: 55 },
+            { id: "m8", name: "Protein Snack Box", desc: "Nuts, cheese & crackers", price: 85 }
+          ],
+          comments: []
+        }
+      ],
+      vendors: [],
+      preOrders: []
+    };
+
+    let appData = loadData();
+    let studentEmail = store.getItem(STUDENT_SESSION_KEY) || "";
+    let vendorSessionId = store.getItem(VENDOR_SESSION_KEY) || "";
+
+    let currentTab = "home";
+    let settingsView = "menu";
+    let adminTab = "approvals";
+    let selectedRestaurantId = null;
+    let searchQuery = "";
+    let preOrderRestId = appData.restaurants[0]?.id || "";
+    let preOrderCart = {};
+    let lastReceipt = null;
+    let weeklyBudgetInput = "500";
+    let weeklyMealsInput = "5";
+    let editingRestId = null;
+    let adminMenuRestId = appData.restaurants[0]?.id || "";
+    let uiError = "";
+    let uiNotice = "";
+
+    function loadData() {
+      try {
+        const saved = store.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (!parsed.vendors) parsed.vendors = [];
+          if (!parsed.preOrders) parsed.preOrders = [];
+          if (!parsed.restaurants) parsed.restaurants = [];
+          if (!parsed.settings) parsed.settings = JSON.parse(JSON.stringify(defaultData.settings));
+          parsed.restaurants.forEach(r => { if (!r.comments) r.comments = []; });
+          return parsed;
+        }
+      } catch (e) {}
+      const init = JSON.parse(JSON.stringify(defaultData));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(init)); } catch (e) {}
+      return init;
+    }
+
+    function saveData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      applyTheme();
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) {
+        appData = loadData();
+        render();
+      }
+    });
+
+    function darkenHex(hex, percent) {
+      const num = parseInt((hex || "#7D040D").replace("#", ""), 16);
+      if (isNaN(num)) return "#570107";
+      const amt = Math.round(2.55 * percent);
+      const R = Math.max(0, (num >> 16) - amt);
+      const G = Math.max(0, ((num >> 8) & 0x00FF) - amt);
+      const B = Math.max(0, (num & 0x0000FF) - amt);
+      return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+    }
+
+    function applyTheme() {
+      const s = appData.settings;
+      const red = s.redColor || "#7D040D";
+      const redDark = s.redDarkColor || darkenHex(red, 18);
+      const gold = s.goldColor || "#FBB017";
+      document.documentElement.style.setProperty("--zb-red", red);
+      document.documentElement.style.setProperty("--zb-red-dark", redDark);
+      document.documentElement.style.setProperty("--zb-gold", gold);
+      document.getElementById("headerAppName").textContent = s.appName || "Zip Bites";
+      document.getElementById("headerTagline").textContent = s.tagline || "Feed Your Hunger • Skip The Queues";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    function money(amount) { return `${Number(amount).toFixed(2)} ${(appData.settings.currency || "EGP").trim()}`; }
+    function discountedPrice(price, discountPercent) {
+      const p = Number(price) || 0, d = Number(discountPercent) || 0;
+      return d > 0 ? p * (1 - d / 100) : p;
+    }
+    function statusClass(status) { return status === "Relaxed" ? "status-relaxed" : status === "Moderate" ? "status-moderate" : "status-packed"; }
+
+    /* ================= STUDENT LOGIN ================= */
+    function submitStudentLogin() {
+      const email = document.getElementById("studentEmailInput").value.trim().toLowerCase();
+      if (!/^[^\s@]+@miuegypt\.edu\.eg$/i.test(email)) {
+        uiError = "Please enter a valid university email containing @miuegypt.edu.eg";
+        return render();
+      }
+      studentEmail = email;
+      store.setItem(STUDENT_SESSION_KEY, email);
+      uiError = "";
+      currentTab = "home";
+      render();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      selectedRestaurantId = null;
+      uiError = "";
+      uiNotice = "";
+      if (tab === "settings" && settingsView !== "adminPanel" && settingsView !== "vendorDashboard") {
+        settingsView = "menu";
+      }
+      document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active"));
+      document.getElementById(`nav-${tab}`).classList.add("active");
+      render();
+    }
+
+    function getCurrentVendor() { return vendorSessionId ? (appData.vendors.find(v => v.id === vendorSessionId) || null) : null; }
+    function getApprovedVendor() { const v = getCurrentVendor(); return v && v.status === "approved" ? v : null; }
+
+    function render() {
+      applyTheme();
+      const header = document.getElementById("appHeader");
+      const main = document.getElementById("mainContent");
+      const bottomNav = document.getElementById("bottomNav");
+      const roleBadge = document.getElementById("headerRoleBadge");
+
+      if (!studentEmail) {
+        header.classList.add("hidden");
+        bottomNav.classList.add("hidden");
+        main.classList.add("auth-mode");
+        main.innerHTML = renderStudentLoginScreen();
+        return;
+      }
+
+      header.classList.remove("hidden");
+      bottomNav.classList.remove("hidden");
+      main.classList.remove("auth-mode");
+
+      if (currentTab === "settings" && settingsView === "adminPanel") roleBadge.textContent = "Admin";
+      else if (currentTab === "settings" && settingsView === "vendorDashboard") roleBadge.textContent = "Vendor";
+      else roleBadge.textContent = studentEmail.split("@")[0];
+
+      if (currentTab === "home") main.innerHTML = renderHomePage();
+      else if (currentTab === "preorder") main.innerHTML = renderPreOrderPage();
+      else if (currentTab === "save") main.innerHTML = renderSaveMorePage();
+      else if (currentTab === "settings") main.innerHTML = renderSettingsTab();
+    }
+
+    function renderStudentLoginScreen() {
+      const s = appData.settings;
+      return `
+        <div class="welcome-hero">
+          <h2>${escapeHtml(s.appName)}</h2>
+          <p>${escapeHtml(s.tagline)}</p>
+        </div>
+        <div class="auth-box">
+          <h3 style="color:var(--zb-red-dark); margin-bottom:6px; font-size:18px; text-align:center;">🎓 Log in as a Student</h3>
+          <p style="font-size:12px; color:var(--zb-muted); text-align:center; margin-bottom:14px;">Enter your MIU university email to continue to the main page.<br>Student project prototype. No password needed.</p>
+          <div class="form-group">
+            <label>University Email (@miuegypt.edu.eg)</label>
+            <input type="email" id="studentEmailInput" placeholder="yourname@miuegypt.edu.eg" onkeydown="if(event.key==='Enter') submitStudentLogin()" />
+          </div>
+          ${uiError ? `<div class="alert-error">${escapeHtml(uiError)}</div>` : ""}
+          <button class="btn btn-block" onclick="submitStudentLogin()">Log In to Home Page</button>
+        </div>
+      `;
+    }
+
+    /* ================= HOME PAGE ================= */
+    function renderHomePage() {
+      if (selectedRestaurantId) {
+        const r = appData.restaurants.find(x => x.id === selectedRestaurantId);
+        if (r) return renderRestaurantDetail(r);
+      }
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = appData.restaurants.filter(r => !q || r.name.toLowerCase().includes(q) || r.category.toLowerCase().includes(q) || r.menu.some(m => m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q)));
+
+      return `
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Search campus restaurants or meals..." value="${escapeHtml(searchQuery)}" oninput="updateSearch(this.value)" />
+        </div>
+        <div class="section-title"><span>Available Restaurants</span><span style="font-size:12px; color:var(--zb-muted);">${filtered.length} open</span></div>
+        ${filtered.length === 0 ? `<div class="card" style="text-align:center; color:var(--zb-muted);">No matches found.</div>` : filtered.map(r => `
+          <div class="card restaurant-card" onclick="selectedRestaurantId='${r.id}'; uiError=''; uiNotice=''; render();">
+            <div class="rest-header">
+              <div><div class="rest-name">${escapeHtml(r.name)}</div><div class="rest-cat">${escapeHtml(r.businessType || "Restaurant")} • ${escapeHtml(r.category)}</div></div>
+              <span class="badge ${statusClass(r.status)}">${r.status}</span>
+            </div>
+            ${r.offerText || r.discountPercent > 0 ? `<div class="offer-pill">🏷️ ${escapeHtml(r.offerText || `${r.discountPercent}% OFF`)}</div>` : ""}
+            <div style="margin-top:8px; font-size:12px; color:var(--zb-red); font-weight:800;">View Menu (${r.menu.length} items) & Comments (${r.comments.length}) →</div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function updateSearch(val) {
+      searchQuery = val;
+      const pos = document.activeElement?.selectionStart || val.length;
+      render();
+      const inp = document.querySelector(".search-box input");
+      if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+    }
+
+    function renderRestaurantDetail(r) {
+      return `
+        <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="selectedRestaurantId=null; render();">← Back</button>
+        <div class="card">
+          <div class="rest-header">
+            <div><h2 style="font-size:19px; color:var(--zb-red-dark);">${escapeHtml(r.name)}</h2><div class="rest-cat">${escapeHtml(r.businessType || "Restaurant")} • ${escapeHtml(r.category)}</div></div>
+            <span class="badge ${statusClass(r.status)}">${r.status}</span>
+          </div>
+          ${r.offerText || r.discountPercent > 0 ? `<div class="offer-pill" style="margin-bottom:10px;">🏷️ ${escapeHtml(r.offerText || `${r.discountPercent}% OFF`)}</div>` : ""}
+          <button class="btn btn-gold btn-block" onclick="jumpToPreOrder('${r.id}')">🕒 Pre-Order from ${escapeHtml(r.name)}</button>
+        </div>
+        <div class="section-title">Menu</div>
+        <div class="card">
+          ${r.menu.length === 0 ? `<p style="font-size:13px; color:var(--zb-muted);">No items added yet.</p>` : r.menu.map(item => `
+            <div class="menu-item">
+              <div class="item-info"><h4>${escapeHtml(item.name)}</h4><p>${escapeHtml(item.desc)}</p></div>
+              <div class="price-box">${r.discountPercent > 0 ? `<span class="price-old">${money(item.price)}</span>` : ""}<span class="price-now">${money(discountedPrice(item.price, r.discountPercent))}</span></div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="section-title">💬 Comments (${r.comments.length})</div>
+        <div class="card">
+          ${r.comments.length === 0 ? `<p style="font-size:12px; color:var(--zb-muted); margin-bottom:10px;">No comments yet. Be the first to leave feedback!</p>` : r.comments.map(c => `
+            <div class="comment-item">
+              <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--zb-muted); margin-bottom:3px;"><strong>${escapeHtml(c.author)}</strong><span>${escapeHtml(c.time)}</span></div>
+              <p style="font-size:13px;">${escapeHtml(c.text)}</p>
+            </div>
+          `).join("")}
+          <div class="form-group" style="margin-top:10px;"><label>Add a Comment about ${escapeHtml(r.name)}</label><input type="text" id="newCommentInput" placeholder="Write your comment..." /></div>
+          <button class="btn btn-sm btn-block" onclick="addRestaurantComment('${r.id}')">Post Comment</button>
+        </div>
+      `;
+    }
+
+    function addRestaurantComment(restId) {
+      const txt = document.getElementById("newCommentInput").value.trim();
+      if (!txt) return;
+      const r = appData.restaurants.find(x => x.id === restId);
+      if (r) {
+        r.comments.unshift({ id: "c" + Date.now(), author: studentEmail, text: txt, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        saveData();
+        render();
+      }
+    }
+
+    function jumpToPreOrder(restId) { preOrderRestId = restId; preOrderCart = {}; lastReceipt = null; switchTab("preorder"); }
+
+    /* ================= PRE-ORDER PAGE ================= */
+    function renderPreOrderPage() {
+      if (appData.restaurants.length === 0) return `<div class="card">No restaurants open.</div>`;
+      if (!appData.restaurants.some(r => r.id === preOrderRestId)) preOrderRestId = appData.restaurants[0].id;
+      const r = appData.restaurants.find(x => x.id === preOrderRestId);
+      let total = 0;
+      r.menu.forEach(item => { total += discountedPrice(item.price, r.discountPercent) * (preOrderCart[item.id] || 0); });
+
+      return `
+        <div class="section-title">🕒 Pre-Order Pickup</div>
+        ${lastReceipt ? `
+          <div class="card" style="border:2px solid #16A34A; background:#F0FDF4;">
+            <h3 style="color:#166534; margin-bottom:6px;">✅ Pre-Order Confirmed!</h3>
+            <p style="font-size:13px;"><strong>Order ID:</strong> ${lastReceipt.id}</p>
+            <p style="font-size:13px;"><strong>Restaurant:</strong> ${escapeHtml(lastReceipt.restaurantName)}</p>
+            <p style="font-size:13px;"><strong>Items:</strong> ${escapeHtml(lastReceipt.itemsSummary)}</p>
+            <p style="font-size:13px;"><strong>Pickup Time:</strong> ${escapeHtml(lastReceipt.pickupTime)}</p>
+            <p style="font-size:13px;"><strong>Demo payment:</strong> ${money(lastReceipt.total)} (Card •••• ${lastReceipt.cardLast4})</p>
+          </div>
+        ` : ""}
+        <div class="card">
+          <div class="form-group">
+            <label>1. Pick Restaurant</label>
+            <select onchange="preOrderRestId=this.value; preOrderCart={}; render();">
+              ${appData.restaurants.map(rest => `<option value="${rest.id}" ${rest.id === preOrderRestId ? "selected" : ""}>${escapeHtml(rest.name)} (${rest.status})</option>`).join("")}
+            </select>
+          </div>
+          ${r.menu.map(item => {
+            const qty = preOrderCart[item.id] || 0;
+            const finalP = discountedPrice(item.price, r.discountPercent);
+            return `
+              <div class="menu-item">
+                <div class="item-info"><h4>${escapeHtml(item.name)}</h4><p>${money(finalP)} each</p></div>
+                <div class="qty-ctrl">
+                  <button onclick="updateCart('${item.id}', -1)">-</button>
+                  <span style="font-size:13px; font-weight:800; min-width:16px; text-align:center;">${qty}</span>
+                  <button onclick="updateCart('${item.id}', 1)">+</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+          <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--zb-border); display:flex; justify-content:space-between; font-weight:800; color:var(--zb-red);">
+            <span>Total</span><span>${money(total)}</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-group"><label>2. Which time would you like to pick up your order?</label><input type="time" id="pickupTimeInput" value="12:30" /></div>
+          <div class="alert-info">Demo payment. The test card is filled in for you and no money is charged.</div>
+          <div class="form-group"><label>Cardholder Name</label><input type="text" id="cardName" value="Demo Student" readonly /></div>
+          <div class="form-group"><label>Card Number</label><input type="text" id="cardNumber" value="0000 0000 0000 0000" readonly /></div>
+          <div class="row-2">
+            <div class="form-group"><label>Expiry</label><input type="text" id="cardExpiry" value="12/30" readonly /></div>
+            <div class="form-group"><label>CVV</label><input type="text" id="cardCvv" value="000" readonly /></div>
+          </div>
+          <div class="alert-error hidden" id="preOrderError"></div>
+          <button class="btn btn-block" onclick="submitPreOrder(${total})">Confirm Demo Payment ${money(total)}</button>
+        </div>
+      `;
+    }
+
+    function updateCart(itemId, delta) {
+      const next = (preOrderCart[itemId] || 0) + delta;
+      if (next <= 0) delete preOrderCart[itemId]; else preOrderCart[itemId] = next;
+      render();
+    }
+
+    function submitPreOrder(total) {
+      const err = document.getElementById("preOrderError");
+      const pickupTime = document.getElementById("pickupTimeInput").value;
+      const cardName = document.getElementById("cardName").value.trim();
+      const cardNum = document.getElementById("cardNumber").value.replace(/\s+/g, "");
+      const expiry = document.getElementById("cardExpiry").value.trim();
+      const cvv = document.getElementById("cardCvv").value.trim();
+      if (total <= 0 || !pickupTime || !cardName || cardNum.length < 12 || !expiry || cvv.length < 3) {
+        err.textContent = "Please add items, select pickup time, and enter valid card details.";
+        err.classList.remove("hidden");
+        return;
+      }
+      const r = appData.restaurants.find(x => x.id === preOrderRestId);
+      const itemsSummary = Object.entries(preOrderCart).map(([id, qty]) => {
+        const it = r.menu.find(m => m.id === id);
+        return `${qty}x ${it ? it.name : "Item"}`;
+      }).join(", ");
+      const order = {
+        id: "ZB-" + Math.floor(1000 + Math.random() * 9000),
+        restaurantId: r.id, restaurantName: r.name, studentEmail, itemsSummary, pickupTime, total,
+        prepStatus: "Pending", cardLast4: cardNum.slice(-4),
+        createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      appData.preOrders.unshift(order);
+      saveData();
+      lastReceipt = order;
+      preOrderCart = {};
+      render();
+    }
+
+    /* ================= SAVE MORE PAGE ================= */
+    function renderSaveMorePage() {
+      const deals = appData.restaurants.filter(r => Number(r.discountPercent) > 0 || (r.offerText && r.offerText.trim() !== ""));
+      const budget = Math.max(0, parseFloat(weeklyBudgetInput) || 0);
+      const meals = Math.max(1, parseInt(weeklyMealsInput, 10) || 5);
+      const cap = budget / meals;
+      const allItems = [];
+      appData.restaurants.forEach(r => r.menu.forEach(m => {
+        allItems.push({ restId: r.id, restName: r.name, restStatus: r.status, discountPercent: r.discountPercent, itemName: m.name, originalPrice: m.price, finalPrice: discountedPrice(m.price, r.discountPercent) });
+      }));
+      const rec = allItems.filter(it => it.finalPrice <= cap).sort((a, b) => b.discountPercent - a.discountPercent || a.finalPrice - b.finalPrice);
+
+      return `
+        <div class="section-title">🏷️ Discounts & Special Offers</div>
+        ${deals.length === 0 ? `<div class="card" style="font-size:13px; color:var(--zb-muted);">No special offers right now.</div>` : deals.map(r => `
+          <div class="card restaurant-card" onclick="selectedRestaurantId='${r.id}'; switchTab('home');">
+            <div class="rest-header"><div class="rest-name">${escapeHtml(r.name)}</div><span class="badge ${statusClass(r.status)}">${r.status}</span></div>
+            <div class="offer-pill">🔥 ${escapeHtml(r.offerText || `${r.discountPercent}% OFF`)}</div>
+          </div>
+        `).join("")}
+        <div class="section-title" style="margin-top:14px;">💰 Weekly Budget Planner</div>
+        <div class="card">
+          <div class="row-2">
+            <div class="form-group"><label>Weekly Budget (${escapeHtml(appData.settings.currency)})</label><input id="budgetInput" type="number" value="${escapeHtml(weeklyBudgetInput)}" oninput="weeklyBudgetInput=this.value; updateBudgetView('budgetInput');" /></div>
+            <div class="form-group"><label>Meals / Week</label><input id="mealsInput" type="number" value="${escapeHtml(weeklyMealsInput)}" oninput="weeklyMealsInput=this.value; updateBudgetView('mealsInput');" /></div>
+          </div>
+          <div class="alert-info" style="margin-bottom:0;">Target per meal: <strong>${money(cap)}</strong></div>
+        </div>
+        <div class="card">
+          ${rec.length === 0 ? `<p style="font-size:13px; color:var(--zb-red);">No items fit under ${money(cap)}.</p>` : rec.map(it => `
+            <div class="menu-item">
+              <div class="item-info"><h4>${escapeHtml(it.itemName)}</h4><p>${escapeHtml(it.restName)} • ${it.restStatus}</p></div>
+              <div class="price-box"><span class="price-now">${money(it.finalPrice)}</span><div style="margin-top:4px;"><button class="btn btn-gold btn-sm" onclick="jumpToPreOrder('${it.restId}')">Order</button></div></div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function updateBudgetView(focusId) { render(); const el = document.getElementById(focusId); if (el) el.focus(); }
+
+    /* ================= SETTINGS TAB ================= */
+    function renderSettingsTab() {
+      if (settingsView === "vendorAuth") return renderVendorAuthFlow();
+      if (settingsView === "vendorDashboard") return renderVendorDashboard();
+      if (settingsView === "adminLogin") return renderAdminLoginScreen();
+      if (settingsView === "adminPanel") return renderAdminPanel();
+      const curVendor = getCurrentVendor();
+
+      return `
+        <div class="section-title">⚙️ Settings</div>
+        <div class="card">
+          <div style="font-size:12px; color:var(--zb-muted); margin-bottom:4px;">Signed in as Student</div>
+          <div style="font-size:15px; font-weight:800; color:var(--zb-red-dark); margin-bottom:10px;">🎓 ${escapeHtml(studentEmail)}</div>
+          <button class="btn btn-outline btn-sm" onclick="studentSignOut()">Sign Out Student</button>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px; color:var(--zb-red-dark); margin-bottom:6px;">🍽️ Vendor Portal</h3>
+          ${curVendor && curVendor.status === "approved" ? `
+            <p style="font-size:12px; color:#166534; font-weight:700; margin-bottom:10px;">✅ Signed in permanently as ${escapeHtml(curVendor.restaurantName)}</p>
+            <button class="btn btn-gold btn-block" onclick="settingsView='vendorDashboard'; uiError=''; render();">Open My Restaurant Dashboard</button>
+          ` : curVendor ? `
+            <p style="font-size:12px; color:#9A5B00; font-weight:700; margin-bottom:10px;">⏳ Vendor request for ${escapeHtml(curVendor.restaurantName)} (${escapeHtml(curVendor.status.replace("_", " "))})</p>
+            <button class="btn btn-gold btn-block" onclick="settingsView='vendorAuth'; uiError=''; render();">Continue Vendor Confirmation</button>
+          ` : `
+            <p style="font-size:12px; color:var(--zb-muted); margin-bottom:10px;">Register or sign in as a campus Restaurant / Mini Supermarket vendor.</p>
+            <button class="btn btn-gold btn-block" onclick="settingsView='vendorAuth'; uiError=''; render();">Log in as Vendor</button>
+          `}
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px; color:var(--zb-red-dark); margin-bottom:6px;">🔒 Admin Portal</h3>
+          <p style="font-size:12px; color:var(--zb-muted); margin-bottom:10px;">Enter the admin password to edit the app, manage menus, or confirm vendor accounts.</p>
+          <button class="btn btn-block" onclick="settingsView='adminLogin'; uiError=''; render();">Log in as Admin</button>
+        </div>
+      `;
+    }
+
+    function studentSignOut() { studentEmail = ""; store.removeItem(STUDENT_SESSION_KEY); uiError = ""; render(); }
+
+    /* ================= VENDOR AUTH & OTP ================= */
+    function renderVendorAuthFlow() {
+      const curVendor = getCurrentVendor();
+      if (curVendor && curVendor.status === "approved") { settingsView = "vendorDashboard"; return renderVendorDashboard(); }
+      if (curVendor) {
+        return `
+          <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="settingsView='menu'; uiError=''; render();">← Back to Settings</button>
+          <div class="card">
+            <h3 style="color:var(--zb-red-dark); margin-bottom:8px;">🍽️ ${escapeHtml(curVendor.restaurantName)}</h3>
+            ${curVendor.status === "pending" ? `<div class="alert-info">⏳ Your vendor details have been sent to the Admin. Please wait for the Admin to confirm your request and send you the OTP.</div><button class="btn btn-gold btn-block" style="margin-bottom:8px;" onclick="render();">🔄 Check Admin Confirmation</button>` : ""}
+            ${curVendor.status === "otp_required" ? `
+              <div class="alert-success">✅ Admin confirmed your account! Type in the OTP sent by the Admin to officially sign in once and for all.</div>
+              <div class="form-group"><label>Enter Admin OTP</label><input type="text" id="vendorOtpInput" maxlength="6" placeholder="Enter OTP from Admin..." /></div>
+              ${uiError ? `<div class="alert-error">${escapeHtml(uiError)}</div>` : ""}
+              <button class="btn btn-block" onclick="verifyVendorAdminOtp()">Confirm OTP & Sign In</button>
+            ` : ""}
+            ${curVendor.status === "rejected" ? `<div class="alert-error">❌ Your vendor request was rejected by the Admin.</div>` : ""}
+            <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="vendorSessionId=''; store.removeItem(VENDOR_SESSION_KEY); uiError=''; render();">Start New Vendor Form</button>
+          </div>
+        `;
+      }
+      return `
+        <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="settingsView='menu'; uiError=''; render();">← Back to Settings</button>
+        <div class="card">
+          <h3 style="color:var(--zb-red-dark); margin-bottom:10px; font-size:16px;">🍽️ Log in as Vendor</h3>
+          <div class="form-group"><label>Full Name (no short names or initials)</label><input type="text" id="venFullName" placeholder="e.g., Ahmed Mohamed" /></div>
+          <div class="form-group"><label>Phone Number (has WhatsApp)</label><input type="tel" id="venWhatsapp" placeholder="e.g., 01012345678" /></div>
+          <div class="form-group"><label>Restaurant Name</label><input type="text" id="venRestName" placeholder="e.g., Nile Bites" /></div>
+          <div class="form-group"><label>Business Type</label><select id="venType"><option value="Restaurant">Restaurant</option><option value="Mini Supermarket">Mini Supermarket</option></select></div>
+          <div class="form-group"><label>Email</label><input type="email" id="venEmail" placeholder="vendor@example.com" /></div>
+          ${uiError ? `<div class="alert-error">${escapeHtml(uiError)}</div>` : ""}
+          <button class="btn btn-block" onclick="submitVendorApplication()">Send & Wait for Admin Confirmation</button>
+        </div>
+      `;
+    }
+
+    function submitVendorApplication() {
+      const fullName = document.getElementById("venFullName").value.trim();
+      const whatsapp = document.getElementById("venWhatsapp").value.trim();
+      const restaurantName = document.getElementById("venRestName").value.trim();
+      const businessType = document.getElementById("venType").value;
+      const email = document.getElementById("venEmail").value.trim().toLowerCase();
+
+      const parts = fullName.split(/\s+/).filter(Boolean);
+      const hasShortPart = parts.some(p => p.replace(/[^a-zA-Z\u0600-\u06FF]/g, "").length < 3);
+      if (parts.length < 2 || hasShortPart) { uiError = "Please enter your complete Full Name (first and last name, no short names or initials)."; return render(); }
+      if (whatsapp.length < 10) { uiError = "Please enter a valid WhatsApp phone number."; return render(); }
+      if (!restaurantName) { uiError = "Please enter your restaurant name."; return render(); }
+      if (!email.includes("@") || !email.includes(".")) { uiError = "Please enter a valid email address."; return render(); }
+
+      const vendor = { id: "ven_" + Date.now(), fullName, whatsapp, restaurantName, businessType, email, status: "pending", otpCode: "", restaurantId: "", createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+      appData.vendors.push(vendor);
+      vendorSessionId = vendor.id;
+      store.setItem(VENDOR_SESSION_KEY, vendor.id);
+      uiError = "";
+      saveData();
+      render();
+    }
+
+    function verifyVendorAdminOtp() {
+      const v = getCurrentVendor();
+      if (!v) return;
+      const entered = document.getElementById("vendorOtpInput").value.trim();
+      if (!entered || entered !== v.otpCode) { uiError = "Incorrect OTP. Please enter the exact OTP sent by the Admin."; return render(); }
+      v.status = "approved";
+      uiError = "";
+      saveData();
+      settingsView = "vendorDashboard";
+      render();
+    }
+
+    /* ================= VENDOR DASHBOARD ================= */
+    function renderVendorDashboard() {
+      const v = getApprovedVendor();
+      if (!v) { settingsView = "menu"; return renderSettingsTab(); }
+      const myRest = appData.restaurants.find(r => r.id === v.restaurantId || r.vendorId === v.id || r.name.toLowerCase() === v.restaurantName.toLowerCase());
+      const myOrders = myRest ? appData.preOrders.filter(o => o.restaurantId === myRest.id || o.restaurantName === myRest.name) : [];
+      const myComments = myRest ? (myRest.comments || []) : [];
+
+      return `
+        <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="settingsView='menu'; render();">← Back to Settings</button>
+        <div class="section-title">🍽️ My Restaurant Details</div>
+        ${!myRest ? `<div class="card">Restaurant profile pending sync.</div>` : `
+          <div class="card">
+            <div class="rest-header">
+              <div><div class="rest-name" style="font-size:18px;">${escapeHtml(myRest.name)}</div><div class="rest-cat">${escapeHtml(myRest.businessType || v.businessType)} • ${escapeHtml(myRest.category)}</div></div>
+              <span class="badge ${statusClass(myRest.status)}">${myRest.status}</span>
+            </div>
+            <p style="font-size:12px; color:var(--zb-muted); margin-top:4px;">Owner: ${escapeHtml(v.fullName)} • WhatsApp: ${escapeHtml(v.whatsapp)} • Email: ${escapeHtml(v.email)}</p>
+            ${myRest.offerText || myRest.discountPercent > 0 ? `<div class="offer-pill" style="margin-top:8px;">🏷️ ${escapeHtml(myRest.offerText || `${myRest.discountPercent}% OFF`)}</div>` : ""}
+          </div>
+          <div class="section-title" style="font-size:15px;"><span>📋 Pre-Orders (${myOrders.length > 0 ? `${myOrders.length} active` : "None yet"})</span></div>
+          ${myOrders.length === 0 ? `<div class="card" style="font-size:13px; color:var(--zb-muted);">No one has pre-ordered from ${escapeHtml(myRest.name)} yet.</div>` : myOrders.map(o => `
+            <div class="card" style="border-left:4px solid var(--zb-gold);">
+              <div class="rest-header"><strong style="color:var(--zb-red-dark);">${escapeHtml(o.id)} • Pickup ${escapeHtml(o.pickupTime)}</strong><span class="badge ${o.prepStatus === "Ready" ? "status-relaxed" : "status-moderate"}">${escapeHtml(o.prepStatus || "Pending")}</span></div>
+              <p style="font-size:13px; margin:6px 0; font-weight:700;">What was pre-ordered: ${escapeHtml(o.itemsSummary)}</p>
+              <p style="font-size:12px; color:var(--zb-muted); margin-bottom:8px;">Student: ${escapeHtml(o.studentEmail || "MIU Student")} • Paid: ${money(o.total)}</p>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-gold btn-sm" onclick="updateOrderPrep('${o.id}', 'Preparing')">Preparing</button>
+                <button class="btn btn-success btn-sm" onclick="updateOrderPrep('${o.id}', 'Ready')">Ready for Pickup</button>
+              </div>
+            </div>
+          `).join("")}
+          <div class="section-title" style="font-size:15px; margin-top:14px;"><span>💬 Comments About Your Restaurant (${myComments.length})</span></div>
+          <div class="card">
+            ${myComments.length === 0 ? `<p style="font-size:13px; color:var(--zb-muted);">No comments added yet.</p>` : myComments.map(c => `
+              <div class="comment-item">
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--zb-muted); margin-bottom:3px;"><strong>${escapeHtml(c.author)}</strong><span>${escapeHtml(c.time)}</span></div>
+                <p style="font-size:13px;">${escapeHtml(c.text)}</p>
+              </div>
+            `).join("")}
+          </div>
+        `}
+      `;
+    }
+
+    function updateOrderPrep(orderId, status) {
+      const o = appData.preOrders.find(x => x.id === orderId);
+      if (o) { o.prepStatus = status; saveData(); render(); }
+    }
+
+    /* ================= ADMIN PANEL ================= */
+    function renderAdminLoginScreen() {
+      return `
+        <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="settingsView='menu'; uiError=''; render();">← Back to Settings</button>
+        <div class="card">
+          <h3 style="color:var(--zb-red-dark); margin-bottom:8px;">🔒 Log in as Admin</h3>
+          <p style="font-size:12px; color:var(--zb-muted); margin-bottom:12px;">Enter the admin password to edit the app or accept vendor accounts.</p>
+          <div class="form-group"><label>Admin Password</label><input type="password" id="adminPassInput" placeholder="Enter password..." onkeydown="if(event.key==='Enter') unlockAdmin()" /></div>
+          ${uiError ? `<div class="alert-error">${escapeHtml(uiError)}</div>` : ""}
+          <button class="btn btn-block" onclick="unlockAdmin()">Unlock Admin Panel</button>
+        </div>
+      `;
+    }
+
+    function unlockAdmin() {
+      if (document.getElementById("adminPassInput").value.trim() === ADMIN_PASSWORD) {
+        uiError = ""; uiNotice = ""; settingsView = "adminPanel"; render();
+      } else { uiError = "Incorrect password. Try again."; render(); }
+    }
+
+    function renderAdminPanel() {
+      const pendingCount = appData.vendors.filter(v => v.status === "pending").length;
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="section-title" style="margin-bottom:0;">⚙️ Admin Control</span>
+          <button class="btn btn-outline btn-sm" onclick="settingsView='menu'; uiNotice=''; render();">Exit Admin</button>
+        </div>
+        ${uiNotice ? `<div class="alert-success">${escapeHtml(uiNotice)}</div>` : ""}
+        <div class="tabs">
+          <button class="tab-btn ${adminTab === "approvals" ? "active" : ""}" onclick="setAdminTab('approvals')">Vendors ${pendingCount > 0 ? `(${pendingCount})` : ""}</button>
+          <button class="tab-btn ${adminTab === "restaurants" ? "active" : ""}" onclick="setAdminTab('restaurants')">Places</button>
+          <button class="tab-btn ${adminTab === "menus" ? "active" : ""}" onclick="setAdminTab('menus')">Menus</button>
+          <button class="tab-btn ${adminTab === "orders" ? "active" : ""}" onclick="setAdminTab('orders')">Orders</button>
+          <button class="tab-btn ${adminTab === "settings" ? "active" : ""}" onclick="setAdminTab('settings')">App Settings</button>
+        </div>
+        ${adminTab === "approvals" ? renderAdminApprovals() : ""}
+        ${adminTab === "restaurants" ? renderAdminRestaurants() : ""}
+        ${adminTab === "menus" ? renderAdminMenus() : ""}
+        ${adminTab === "orders" ? renderAdminOrders() : ""}
+        ${adminTab === "settings" ? renderAdminAppSettings() : ""}
+      `;
+    }
+
+    function setAdminTab(t) { adminTab = t; uiNotice = ""; render(); }
+
+    function renderAdminApprovals() {
+      const pending = appData.vendors.filter(v => v.status === "pending");
+      const waitingOtp = appData.vendors.filter(v => v.status === "otp_required");
+      const approved = appData.vendors.filter(v => v.status === "approved");
+      return `
+        <div class="section-title" style="font-size:15px;">⏳ Pending Vendor Requests (${pending.length})</div>
+        ${pending.length === 0 ? `<div class="card" style="font-size:13px; color:var(--zb-muted);">No pending vendor requests.</div>` : pending.map(v => `
+          <div class="card" style="border-color:var(--zb-gold);">
+            <div class="rest-header"><div><strong style="color:var(--zb-red-dark);">${escapeHtml(v.restaurantName)}</strong><div style="font-size:12px; color:var(--zb-muted);">${escapeHtml(v.businessType)}</div></div><span class="badge status-moderate">Pending</span></div>
+            <p style="font-size:12px; margin:4px 0;"><strong>Full Name:</strong> ${escapeHtml(v.fullName)}</p>
+            <p style="font-size:12px; margin:4px 0;"><strong>WhatsApp:</strong> ${escapeHtml(v.whatsapp)}</p>
+            <p style="font-size:12px; margin:4px 0;"><strong>Email:</strong> ${escapeHtml(v.email)}</p>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button class="btn btn-success btn-sm" onclick="confirmVendorSendOtp('${v.id}')">✓ Confirm & Generate OTP</button>
+              <button class="btn btn-danger btn-sm" onclick="rejectVendor('${v.id}')">✕ Reject</button>
+            </div>
+          </div>
+        `).join("")}
+        ${waitingOtp.length > 0 ? `<div class="section-title" style="font-size:15px; margin-top:12px;">🔑 Waiting for Vendor OTP (${waitingOtp.length})</div>${waitingOtp.map(v => `
+          <div class="card"><strong style="color:var(--zb-red-dark);">${escapeHtml(v.restaurantName)}</strong> (${escapeHtml(v.fullName)})<p style="font-size:12px; margin-top:4px;">WhatsApp: ${escapeHtml(v.whatsapp)}</p><div class="alert-info" style="margin-top:8px; margin-bottom:0;">Send this OTP: <strong style="font-size:15px;">${escapeHtml(v.otpCode)}</strong></div></div>
+        `).join("")}` : ""}
+        <div class="section-title" style="font-size:15px; margin-top:12px;">✅ Active Vendors (${approved.length})</div>
+        <div class="card">${approved.length === 0 ? `<p style="font-size:12px; color:var(--zb-muted);">No officially signed-in vendors yet.</p>` : approved.map(v => `<div class="menu-item"><div><strong style="font-size:13px;">${escapeHtml(v.restaurantName)}</strong><p style="font-size:11px; color:var(--zb-muted);">${escapeHtml(v.fullName)} • ${escapeHtml(v.businessType)}</p></div><span class="badge status-relaxed">Signed In</span></div>`).join("")}</div>
+      `;
+    }
+
+    function confirmVendorSendOtp(id) {
+      const v = appData.vendors.find(x => x.id === id);
+      if (!v) return;
+      const otp = String(Math.floor(1000 + Math.random() * 9000));
+      v.status = "otp_required"; v.otpCode = otp;
+      let rest = appData.restaurants.find(r => r.vendorId === v.id || r.name.toLowerCase() === v.restaurantName.toLowerCase());
+      if (!rest) {
+        rest = { id: "r" + Date.now(), name: v.restaurantName, businessType: v.businessType, category: v.businessType === "Mini Supermarket" ? "Snacks • Drinks • Essentials" : "Campus Restaurant", status: "Relaxed", offerText: "", discountPercent: 0, vendorId: v.id, menu: [], comments: [] };
+        appData.restaurants.push(rest);
+      } else { rest.vendorId = v.id; rest.businessType = v.businessType; }
+      v.restaurantId = rest.id;
+      uiNotice = `Confirmed "${v.restaurantName}"! Send OTP "${otp}" to WhatsApp ${v.whatsapp}.`;
+      saveData(); render();
+    }
+
+    function rejectVendor(id) { const v = appData.vendors.find(x => x.id === id); if (v) { v.status = "rejected"; uiNotice = `Rejected vendor "${v.restaurantName}".`; saveData(); render(); } }
+
+    function renderAdminRestaurants() {
+      const editing = editingRestId ? appData.restaurants.find(r => r.id === editingRestId) : null;
+      return `
+        <div class="card">
+          <h4 style="color:var(--zb-red); margin-bottom:8px;">${editing ? `Edit: ${escapeHtml(editing.name)}` : "➕ Add Restaurant / Mini Supermarket"}</h4>
+          <div class="row-2">
+            <div class="form-group"><label>Name</label><input type="text" id="restNameIn" value="${editing ? escapeHtml(editing.name) : ""}" /></div>
+            <div class="form-group"><label>Type</label><select id="restTypeIn"><option value="Restaurant" ${editing?.businessType === "Restaurant" ? "selected" : ""}>Restaurant</option><option value="Mini Supermarket" ${editing?.businessType === "Mini Supermarket" ? "selected" : ""}>Mini Supermarket</option></select></div>
+          </div>
+          <div class="form-group"><label>Category</label><input type="text" id="restCatIn" value="${editing ? escapeHtml(editing.category) : ""}" placeholder="e.g., Grills • Wraps" /></div>
+          <div class="row-2">
+            <div class="form-group"><label>Crowd Status</label><select id="restStatusIn"><option value="Relaxed" ${editing?.status === "Relaxed" ? "selected" : ""}>Relaxed</option><option value="Moderate" ${editing?.status === "Moderate" ? "selected" : ""}>Moderate</option><option value="Packed" ${editing?.status === "Packed" ? "selected" : ""}>Packed</option></select></div>
+            <div class="form-group"><label>Discount (%)</label><input type="number" id="restDiscIn" min="0" max="90" value="${editing ? editing.discountPercent : 0}" /></div>
+          </div>
+          <div class="form-group"><label>Special Offer Banner</label><input type="text" id="restOfferIn" value="${editing ? escapeHtml(editing.offerText) : ""}" /></div>
+          <div class="row-2"><button class="btn" onclick="saveAdminRestaurant()">${editing ? "Save Changes" : "Add Place"}</button>${editing ? `<button class="btn btn-outline" onclick="editingRestId=null; render();">Cancel</button>` : ""}</div>
+        </div>
+        ${appData.restaurants.map(r => `
+          <div class="card">
+            <div class="rest-header"><div><div class="rest-name">${escapeHtml(r.name)}</div><div class="rest-cat">${escapeHtml(r.businessType || "Restaurant")} • ${r.menu.length} items</div></div><span class="badge ${statusClass(r.status)}">${r.status}</span></div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button class="btn btn-gold btn-sm" onclick="editingRestId='${r.id}'; render();">Edit</button>
+              <button class="btn btn-outline btn-sm" onclick="adminMenuRestId='${r.id}'; setAdminTab('menus');">Menu</button>
+              <button class="btn btn-danger btn-sm" onclick="removeAdminRestaurant('${r.id}')">Remove</button>
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function saveAdminRestaurant() {
+      const name = document.getElementById("restNameIn").value.trim();
+      const businessType = document.getElementById("restTypeIn").value;
+      const category = document.getElementById("restCatIn").value.trim() || "Campus Dining";
+      const status = document.getElementById("restStatusIn").value;
+      const discountPercent = Math.max(0, Math.min(90, parseFloat(document.getElementById("restDiscIn").value) || 0));
+      const offerText = document.getElementById("restOfferIn").value.trim();
+      if (!name) return showError("Enter a restaurant name.");
+      if (editingRestId) {
+        const r = appData.restaurants.find(x => x.id === editingRestId);
+        if (r) { r.name = name; r.businessType = businessType; r.category = category; r.status = status; r.discountPercent = discountPercent; r.offerText = offerText; }
+        uiNotice = `Updated "${name}".`; editingRestId = null;
+      } else {
+        const id = "r" + Date.now();
+        appData.restaurants.push({ id, name, businessType, category, status, offerText, discountPercent, vendorId: "", menu: [], comments: [] });
+        adminMenuRestId = id; uiNotice = `Added "${name}".`;
+      }
+      saveData(); render();
+    }
+
+    function removeAdminRestaurant(id) {
+      appData.restaurants = appData.restaurants.filter(r => r.id !== id);
+      if (adminMenuRestId === id) adminMenuRestId = appData.restaurants[0]?.id || "";
+      uiNotice = "Removed restaurant."; saveData(); render();
+    }
+
+    function renderAdminMenus() {
+      if (appData.restaurants.length === 0) return `<div class="card">Add a restaurant first.</div>`;
+      if (!appData.restaurants.some(r => r.id === adminMenuRestId)) adminMenuRestId = appData.restaurants[0].id;
+      const r = appData.restaurants.find(x => x.id === adminMenuRestId);
+      return `
+        <div class="card">
+          <div class="form-group"><label>Select Restaurant</label><select onchange="adminMenuRestId=this.value; render();">${appData.restaurants.map(rest => `<option value="${rest.id}" ${rest.id === adminMenuRestId ? "selected" : ""}>${escapeHtml(rest.name)}</option>`).join("")}</select></div>
+          <div class="row-2"><div class="form-group"><label>Item Name</label><input type="text" id="newItemName" /></div><div class="form-group"><label>Price (${escapeHtml(appData.settings.currency)})</label><input type="number" id="newItemPrice" /></div></div>
+          <div class="form-group"><label>Description</label><input type="text" id="newItemDesc" /></div>
+          <button class="btn btn-block" onclick="addAdminMenuItem('${r.id}')">Add Menu Item</button>
+        </div>
+        <div class="card">${r.menu.length === 0 ? `<p style="font-size:13px; color:var(--zb-muted);">No items yet.</p>` : r.menu.map(m => `<div class="menu-item"><div><strong>${escapeHtml(m.name)}</strong><p style="font-size:12px; color:var(--zb-muted);">${money(m.price)}</p></div><button class="btn btn-danger btn-sm" onclick="removeAdminMenuItem('${r.id}', '${m.id}')">Delete</button></div>`).join("")}</div>
+      `;
+    }
+
+    function addAdminMenuItem(restId) {
+      const name = document.getElementById("newItemName").value.trim();
+      const price = parseFloat(document.getElementById("newItemPrice").value);
+      const desc = document.getElementById("newItemDesc").value.trim() || "Campus item";
+      if (!name || isNaN(price) || price < 0) return showError("Enter valid name and price.");
+      const r = appData.restaurants.find(x => x.id === restId);
+      if (r) { r.menu.push({ id: "m" + Date.now(), name, desc, price }); uiNotice = `Added "${name}".`; saveData(); render(); }
+    }
+
+    function removeAdminMenuItem(restId, itemId) {
+      const r = appData.restaurants.find(x => x.id === restId);
+      if (r) { r.menu = r.menu.filter(m => m.id !== itemId); uiNotice = "Deleted item."; saveData(); render(); }
+    }
+
+    function renderAdminOrders() {
+      return appData.preOrders.length === 0 ? `<div class="card">No pre-orders yet.</div>` : appData.preOrders.map(o => `
+        <div class="card"><div class="rest-header"><strong>${escapeHtml(o.id)} — ${escapeHtml(o.restaurantName)}</strong><span class="badge status-moderate">${escapeHtml(o.prepStatus || "Pending")}</span></div><p style="font-size:13px; margin:4px 0;">${escapeHtml(o.itemsSummary)}</p><p style="font-size:12px; color:var(--zb-muted);">Pickup: ${escapeHtml(o.pickupTime)} • ${money(o.total)}</p></div>
+      `).join("");
+    }
+
+    function renderAdminAppSettings() {
+      const s = appData.settings;
+      return `
+        <div class="card">
+          <h4 style="color:var(--zb-red-dark); margin-bottom:10px;">⚙️ App Details & Theme</h4>
+          <div class="form-group"><label>App Name</label><input type="text" id="setAppName" value="${escapeHtml(s.appName)}" /></div>
+          <div class="form-group"><label>Tagline</label><input type="text" id="setTagline" value="${escapeHtml(s.tagline)}" /></div>
+          <div class="form-group"><label>Currency</label><input type="text" id="setCurrency" value="${escapeHtml(s.currency)}" /></div>
+          <div class="row-2">
+            <div class="form-group"><label>Primary Red</label><input type="color" id="setRed" value="${escapeHtml(s.redColor)}" style="height:40px; padding:2px;" /></div>
+            <div class="form-group"><label>Lion Gold</label><input type="color" id="setGold" value="${escapeHtml(s.goldColor)}" style="height:40px; padding:2px;" /></div>
+          </div>
+          <button class="btn btn-block" onclick="saveAdminAppSettings()">Save App Settings</button>
+        </div>
+      `;
+    }
+
+    function saveAdminAppSettings() {
+      const red = document.getElementById("setRed").value;
+      appData.settings.appName = document.getElementById("setAppName").value.trim() || "Zip Bites";
+      appData.settings.tagline = document.getElementById("setTagline").value.trim() || "Feed Your Hunger • Skip The Queues";
+      appData.settings.currency = document.getElementById("setCurrency").value.trim() || "EGP";
+      appData.settings.redColor = red;
+      appData.settings.redDarkColor = darkenHex(red, 18);
+      appData.settings.goldColor = document.getElementById("setGold").value;
+      saveData();
+      uiNotice = "App settings saved!";
+      render();
+    }
+
+    function showError(msg) {
+      document.getElementById("formError")?.remove();
+      const el = document.createElement("div");
+      el.id = "formError"; el.className = "alert-error"; el.textContent = msg;
+      document.getElementById("mainContent").prepend(el);
+      el.scrollIntoView({ block: "center" });
+    }
+
+    render();
+  </script>
+
+</body>
+</html>
